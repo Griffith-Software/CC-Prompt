@@ -1,0 +1,14 @@
+{
+  "name": "cc-prompt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CC Prompt: a Claude Code plugin for a list of saved prompts you can put in the box or send from any chat.",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "package": "node tools/package.js"
+  }
+}

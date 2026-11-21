@@ -1,0 +1,28 @@
+{
+  "name": "cc-prompt",
+  "displayName": "CC Prompt",
+  "version": "1.0.0",
+  "description": "A list of your saved prompts for Claude Code: open it in any chat with /prompt, and put a prompt in the box or send it with one press. Global prompts for every chat, plus prompts for one project.",
+  "author": {
+    "name": "Griffith Software"
+  },
+  "homepage": "https://github.com/Griffith-Software/CC-Prompt",
+  "repository": "https://github.com/Griffith-Software/CC-Prompt",
+  "license": "SEE LICENSE IN LICENSE",
+  "types": "./types/index.d.ts",
+  "keywords": [
+    "prompts",
+    "snippets",
+    "shortcuts",
+    "saved-prompts",
+    "session-start"
+  ],
+  "userConfig": {
+    "node_path": {
+      "type": "string",
+      "title": "Node.js path",
+      "description": "Full path to node (node.exe on Windows), or the folder it's in. Leave empty to use the node on PATH.",
+      "required": false
+    }
+  }
+}
