@@ -4,6 +4,8 @@ CC Prompt is a Claude Code plugin that keeps a list of your saved prompts. In an
 and it goes in the prompt box (or is sent at once, if you set it up that way). You write a good prompt once instead of
 retyping it in every chat.
 
+**Product page:** [griffith.software/CCPrompt](https://griffith.software/CCPrompt)
+
 ```
 ~/.claude/cc-prompt/
   prompts/                    global prompts, for every chat
