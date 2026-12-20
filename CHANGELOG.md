@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-19)
 
 - CC Prompt no longer opens a chat's transcript to find its name for `{{chat}}`. Claude Code gives the name to the
   plugin's hooks, which save it in `~/.claude/cc-prompt/chat-names/`. A new hook keeps it current with each message, so

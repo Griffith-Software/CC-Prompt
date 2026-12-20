@@ -1,7 +1,7 @@
 {
   "name": "cc-prompt",
   "displayName": "CC Prompt",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A list of your saved prompts for Claude Code: open it in any chat with /prompt, and put a prompt in the box or send it with one press. Global prompts for every chat, plus prompts for one project.",
   "author": {
     "name": "Griffith Software"
