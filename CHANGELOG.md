@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- CC Prompt no longer opens a chat's transcript to find its name for `{{chat}}`. Claude Code gives the name to the
+  plugin's hooks, which save it in `~/.claude/cc-prompt/chat-names/`. A new hook keeps it current with each message, so
+  after a `/rename` in a terminal the new name counts from your next message.
+- The README has examples, a Support section and a fuller list of what the plugin reads and saves.
+- `plugin.json` has the support, privacy, terms, documentation and icon fields for plugin directories.
+
 ## 1.0.0 (2026-11-21)
 
 First public release.

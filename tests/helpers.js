@@ -11,6 +11,7 @@ const { spawnSync } = require('node:child_process');
 const PLUGIN = path.resolve(__dirname, '..');
 const CLI = path.join(PLUGIN, 'scripts', 'prompt.js');
 const SESSION_START = path.join(PLUGIN, 'scripts', 'session-start.js');
+const CHAT_NAME = path.join(PLUGIN, 'scripts', 'chat-name.js');
 const SESSION = '11111111-2222-3333-4444-555555555555';
 
 function world(t) {
@@ -96,4 +97,4 @@ function hook(script, w, input, env) {
   return r.out ? JSON.parse(r.out) : null;
 }
 
-module.exports = { PLUGIN, CLI, SESSION_START, SESSION, world, desktopChat, write, read, exists, cli, ok, hook };
+module.exports = { PLUGIN, CLI, SESSION_START, CHAT_NAME, SESSION, world, desktopChat, write, read, exists, cli, ok, hook };

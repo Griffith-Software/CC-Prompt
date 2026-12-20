@@ -4,12 +4,13 @@
 // gives Claude the command line for this chat, so the /prompt skill can run it
 // without searching for Node. Runs at startup, resume, /clear and after
 // compaction. The prompts themselves are not given to Claude: they are the
-// user's to put in the box or send.
+// user's to put in the box or send. Also saves the chat's name for {{chat}}.
 //
 // Never fails the session: any problem is reported to the user instead.
 
 const fs = require('node:fs');
 const { resolve } = require('./lib/where');
+const { saveName, clearOld } = require('./lib/chat-names');
 const library = require('./lib/library');
 const { commandPrefix } = require('./prompt');
 
@@ -34,15 +35,24 @@ function contextText(state, prefix) {
   ].join('\n');
 }
 
+function keepName(where, title) {
+  if (!where.sessionId) return;
+  try {
+    saveName(where.home, where.sessionId, title);
+    clearOld(where.home);
+  } catch {
+    // Only {{chat}} uses it, so the prompts still load without it.
+  }
+}
+
 function hookOutput(input, env = process.env) {
   try {
     const where = resolve({
       sessionId: input.session_id || null,
       cwd: env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd(),
-      sessionTitle: input.session_title,
-      transcriptPath: input.transcript_path,
       env,
     });
+    keepName(where, input.session_title);
     const state = library.load(where);
     return {
       systemMessage: library.summaryText(state),

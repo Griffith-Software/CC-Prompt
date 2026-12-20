@@ -12,6 +12,7 @@ retyping it in every chat.
     review-my-changes.md
   projects/<group id>/        prompts for one project (a desktop sidebar group)
   trash/                      removed prompts, and the old text of edited or renamed ones
+  chat-names/                 the names of your named chats, for {{chat}}
 <your folder>/.claude/cc-prompt/    project prompts for a chat that is in no sidebar group
 ```
 
@@ -39,6 +40,40 @@ prompt shows its title and the start of its text, with buttons:
 If the prompt box already holds something you typed, a prompt put in the box is added after it instead of replacing it.
 
 A **Find** box at the top narrows the list by words in the title, tags or text.
+
+## Examples
+
+### Review Your Changes in Any Chat
+
+Ask Claude:
+
+> Save this as a prompt called Review My Changes: Look at what changed in {{project}} today ({{date}}). List anything that looks risky first.
+
+Then, in any chat, type `/ccp-review-my-changes` and press Enter. The prompt goes in the prompt box with the project's
+name and today's date filled in, ready for you to read and send.
+
+### A Release Check for One Project
+
+Ask Claude, in a chat that belongs to the project:
+
+> Save a prompt for this project only, called Release Check, that sends at once: Run the tests, check that the version number matches everywhere, and tell me what is left before a release.
+
+Then type `/ccp-release-check` and the check starts straight away. Chats in other projects don't see it.
+
+### A Daily Note You Fill In
+
+Make the file `~/.claude/cc-prompt/prompts/daily-note.md` yourself:
+
+```markdown
+---
+title: Daily Note
+tags: notes
+---
+
+Write a short note for {{weekday}}, {{date}}, about the work in {{folder}}. Today I want to mention:
+```
+
+Type `/ccp-daily-note`, then finish the last line in the prompt box before you press Enter.
 
 ## Using a Prompt Without the Panel
 
@@ -138,7 +173,7 @@ Filled in when a prompt is put in the box or sent. Anything else in double brace
 | `{{project}}` | the chat's sidebar group, or its folder's name |
 | `{{folder}}` | the chat's folder name |
 | `{{path}}` | the chat's full folder path |
-| `{{chat}}` | the chat's name |
+| `{{chat}}` | the chat's name (empty if it has none). After a `/rename` in a terminal, the new name counts from your next message |
 
 ## Project Prompts
 
@@ -221,7 +256,9 @@ name only (the panel does). `--root` is the chat's folder.
 ## How It Works
 
 - **Chat start** (`scripts/session-start.js`, a SessionStart hook): counts the prompts and gives Claude the command
-  line for this chat. Claude isn't given the prompts' text.
+  line for this chat. Claude isn't given the prompts' text. It also saves the chat's name for `{{chat}}`.
+- **Each message** (`scripts/chat-name.js`, a UserPromptSubmit hook): saves the chat's name again, in case you renamed
+  it. It runs in the background, so your message doesn't wait for it.
 - **The panel** (`hooks/panel.tsx`): runs the same command line with `list --json` and watches the prompt files, so
   a prompt saved in another chat or edited by hand shows up within a few seconds. It uses Claude Code's prompt box
   calls: `$.prompt.fill` to put text in the box and `$.prompt.submit` to send it.
@@ -230,8 +267,16 @@ name only (the panel does). `--root` is the chat's folder.
 ## What It Reads and Changes
 
 - Reads and writes the prompt folders above (`CC_PROMPT_HOME` moves the global one).
-- Reads the desktop app's record of the chat (its name and sidebar group) and Claude Code's transcript title, to find
-  the project and fill in `{{chat}}`. It changes neither.
+- Saves the names and descriptions of the chat's slash commands to `~/.claude/cc-prompt/commands.json` (see Help
+  Making Prompts).
+- Reads the desktop app's record of the chat (its name) and its settings file (the sidebar groups), to find the project
+  and fill in `{{chat}}`. It changes neither.
+- Saves the name of a chat you have named, by its session ID, in `~/.claude/cc-prompt/chat-names/`. Claude Code gives
+  the name to the plugin's hooks at chat start and with each message. It hands over the message as well, which the
+  plugin doesn't use or keep. A name not seen for 90 days is deleted.
+- Doesn't open your chats' transcripts.
+- Reads the prompt box when you save it as a prompt or put a prompt in it. It writes in the box, or sends a prompt, only
+  when you choose one.
 - It makes no network requests.
 
 ## Limits
@@ -241,6 +286,10 @@ name only (the panel does). `--root` is the chat's folder.
 - A prompt can only be put in, or sent to, the chat you are in. It can't be pushed into a different chat from here.
 - Prompts aren't synced between computers.
 - Pictures and files can't be saved in a prompt, only text.
+
+## Support
+
+Questions, problems and security reports: [griffith.software/feedback](https://griffith.software/feedback)
 
 ## Development
 

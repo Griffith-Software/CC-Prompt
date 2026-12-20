@@ -9,6 +9,11 @@
   "homepage": "https://github.com/Griffith-Software/CC-Prompt",
   "repository": "https://github.com/Griffith-Software/CC-Prompt",
   "license": "SEE LICENSE IN LICENSE",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/Griffith-Software/CC-Prompt",
+  "supportUrl": "https://griffith.software/feedback",
+  "privacyPolicyUrl": "https://griffith.software/CCPrompt#privacy",
+  "termsOfServiceUrl": "https://griffith.software/terms",
   "types": "./types/index.d.ts",
   "keywords": [
     "prompts",

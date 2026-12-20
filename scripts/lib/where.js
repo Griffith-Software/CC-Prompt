@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const desktop = require('./desktop');
+const { cleanName, readName } = require('./chat-names');
 
 // Errors the user can fix (bad name, missing prompt...). The CLI prints the
 // message alone, without a stack trace.
@@ -37,53 +38,13 @@ function homeDir(env = process.env) {
   return env.CC_PROMPT_HOME || path.join(claudeDir(env), 'cc-prompt');
 }
 
-function cleanName(name) {
-  return typeof name === 'string' ? name.replace(/\s+/g, ' ').trim() || null : null;
-}
-
-// The newest name Claude Code recorded in the chat's transcript, if any
-// (from /rename, --name or the desktop app).
-function transcriptTitle(file) {
-  if (!file) return null;
-  let text;
-  try {
-    text = fs.readFileSync(file, 'utf8');
-  } catch {
-    return null;
-  }
-  const at = text.lastIndexOf('"type":"custom-title"');
-  if (at === -1) return null;
-  const start = text.lastIndexOf('\n', at) + 1;
-  const end = text.indexOf('\n', at);
-  try {
-    return cleanName(JSON.parse(text.slice(start, end === -1 ? undefined : end)).customTitle);
-  } catch {
-    return null;
-  }
-}
-
-function findTranscript(env, sessionId) {
-  const projects = path.join(claudeDir(env), 'projects');
-  let dirs = [];
-  try {
-    dirs = fs.readdirSync(projects);
-  } catch {
-    return null;
-  }
-  for (const dir of dirs) {
-    const file = path.join(projects, dir, `${sessionId}.jsonl`);
-    if (fs.existsSync(file)) return file;
-  }
-  return null;
-}
-
 // { sessionId, cwd, home, project: { kind, id, name }, groups, chatTitle, warnings }
 // project.kind is "group" (id = the group's ID) or "folder" (id = the folder).
 // groups lists every desktop sidebar group, or is null when the app's groups
 // weren't read (not a desktop chat, or its files couldn't be read).
-// chatTitle is only worked out when asked for (it may mean reading the whole
-// transcript), so listing prompts doesn't pay for it.
-function resolve({ sessionId = null, cwd = process.cwd(), sessionTitle, transcriptPath, env = process.env } = {}) {
+// chatTitle is the desktop app's name for the chat, or the one the hooks saved
+// (chat-names.js), read only when asked for.
+function resolve({ sessionId = null, cwd = process.cwd(), env = process.env } = {}) {
   if (sessionId) checkSessionId(sessionId);
   const where = {
     sessionId: sessionId || null,
@@ -106,8 +67,7 @@ function resolve({ sessionId = null, cwd = process.cwd(), sessionTitle, transcri
   Object.defineProperty(where, 'chatTitle', {
     get() {
       if (title === undefined) {
-        title = (info && cleanName(info.title)) || null;
-        if (sessionId && !title) title = cleanName(sessionTitle) || transcriptTitle(transcriptPath || findTranscript(env, sessionId));
+        title = (info && cleanName(info.title)) || (sessionId && readName(where.home, sessionId)) || null;
       }
       return title;
     },
@@ -115,4 +75,4 @@ function resolve({ sessionId = null, cwd = process.cwd(), sessionTitle, transcri
   return where;
 }
 
-module.exports = { PromptError, resolve };
+module.exports = { PromptError, checkSessionId, homeDir, resolve };

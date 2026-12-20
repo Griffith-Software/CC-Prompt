@@ -24,6 +24,15 @@ test('plugin.json names the plugin and declares the Node.js path option', () => 
   for (const key of Object.keys(option)) assert.ok(allowed.includes(key), key);
 });
 
+test('plugin.json has the plugin directory listing fields, and marketplace.json does not', () => {
+  const manifest = readJson('.claude-plugin/plugin.json');
+  const fields = ['icon', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl'];
+  assert.ok(fs.existsSync(path.join(PLUGIN, manifest.icon)), manifest.icon);
+  for (const key of fields.slice(1)) assert.equal(new URL(manifest[key]).protocol, 'https:', key);
+  const market = readJson('.claude-plugin/marketplace.json');
+  for (const key of fields) assert.ok(!(key in market) && !(key in market.plugins[0]), key);
+});
+
 test('marketplace.json points at this folder with the same version', () => {
   const market = readJson('.claude-plugin/marketplace.json');
   const entry = market.plugins.find((p) => p.name === 'cc-prompt');
@@ -51,15 +60,23 @@ test('the panel module and its state contract are wired up', () => {
   assert.match(panel, /fromCommand && STILL_IN_COMMAND\.test\(message\)/);
 });
 
-test('the chat-start hook runs through the Node launcher, and there is no per-message hook', () => {
+test('both hooks run through the Node launcher, and the per-message one is silent and holds nothing up', () => {
   const { hooks } = readJson('hooks/hooks.json');
-  assert.deepEqual(Object.keys(hooks), ['SessionStart']);
+  assert.deepEqual(Object.keys(hooks), ['SessionStart', 'UserPromptSubmit']);
   const groups = hooks.SessionStart;
   assert.equal(groups.length, 1);
   assert.equal(groups[0].matcher, undefined, 'runs every time');
   const scripts = [...groups[0].hooks[0].command.matchAll(/"\$\{CLAUDE_PLUGIN_ROOT\}\/([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(scripts, ['scripts/run-node.sh', 'scripts/session-start.js']);
   for (const rel of scripts) assert.ok(fs.existsSync(path.join(PLUGIN, rel)), rel);
+  const [each] = hooks.UserPromptSubmit[0].hooks;
+  assert.match(each.command, /run-node\.sh" "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/chat-name\.js" >\/dev\/null 2>&1$/);
+  assert.equal(each.async, true);
+});
+
+test('nothing in the plugin opens a chat transcript', () => {
+  const files = ['prompt.js', 'session-start.js', 'chat-name.js', ...fs.readdirSync(path.join(PLUGIN, 'scripts/lib')).map((n) => 'lib/' + n)].map((n) => 'scripts/' + n);
+  for (const rel of [...files, 'hooks/panel.tsx']) assert.doesNotMatch(readText(rel), /transcript|\.jsonl|session\.messages/i, rel);
 });
 
 test('shell scripts use LF line endings', () => {
